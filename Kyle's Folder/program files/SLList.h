@@ -87,7 +87,7 @@ public:
        if (head == nullptr)
        {
           cout << "\n\nFailed to delete from head: no elements in list\n\n";
-          return -1;
+          return NULL;
        }
        SLLNode<T>* oldHead = head;
        T tempInfo = oldHead->info;
@@ -111,7 +111,7 @@ public:
        if (head == nullptr)
        {
           cout << "\n\nFailed to delete from tail: no elements in list\n\n";
-          return -1;
+          return NULL;
        }
        
        T tempInfo = tail->info;
@@ -181,6 +181,10 @@ public:
           if(searchPoint->info == compare)
           {
              return searchPoint;
+          }
+          else
+          {
+            cout << "not equal: " << compare << " " << searchPoint->info << endl;
           }
           searchPoint = searchPoint->next;
        }

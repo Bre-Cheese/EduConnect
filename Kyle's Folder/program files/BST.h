@@ -1,6 +1,8 @@
 #ifndef BST_H
 #define BST_H
 
+#include <iostream>
+
 using namespace std;
 
 template <typename T>
@@ -34,7 +36,7 @@ class BSTNode
 template <typename T>
 class BST
 {
-private:
+protected:
 
     BSTNode<T>* root;
     int height = 0;
@@ -284,6 +286,11 @@ public:
         {
             add(source[i]);
         }
+    }
+    
+    BSTNode<T>* getRoot()
+    {
+      return root;
     }
 
     void add(T toAdd)
