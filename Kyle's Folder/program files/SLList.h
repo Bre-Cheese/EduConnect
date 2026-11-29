@@ -11,11 +11,10 @@ class SLList;
 template <typename T>
 class SLLNode
 {
-private:
+public:
     T info;
     SLLNode<T>* next;
     friend class SLList<T>;
-public:
     SLLNode()
     {
     }
@@ -31,11 +30,6 @@ public:
     }
     ~SLLNode()
     {
-    }
-
-    T getInfo() const
-    {
-        return info;
     }
     SLLNode<T>* getNext() const
     {
@@ -87,7 +81,6 @@ public:
        if (head == nullptr)
        {
           cout << "\n\nFailed to delete from head: no elements in list\n\n";
-          return NULL;
        }
        SLLNode<T>* oldHead = head;
        T tempInfo = oldHead->info;
@@ -178,14 +171,13 @@ public:
        SLLNode<T>* searchPoint = head;
        while(searchPoint != nullptr)
        {
+         //DEBUGcout << "    " << searchPoint->info << " " << compare;
           if(searchPoint->info == compare)
           {
+            //DEBUGcout << ": match" << endl;
              return searchPoint;
           }
-          else
-          {
-            cout << "not equal: " << compare << " " << searchPoint->info << endl;
-          }
+          //DEBUGcout << ": no match" << endl;
           searchPoint = searchPoint->next;
        }
        return nullptr;

@@ -1,56 +1,77 @@
 #include <iostream>
 #include <string>
 #include "SLList.h"
-#include "Max_Heap.h"   
+#include "Priority_Q.h"   
 
 enum Status {posted, matched, completed};
 
 class Tutor //dummy Tutor class NOT ACTUAL IMPLEMENTATION
 { 
-    private:
+private:
 
-    SLList<string> subjects; //qualified subjects
+   SLList<string> subjects; //qualified subjects
 
-    public:
+public:
 
-    string name;            //Tutor's name
-    int activeMatchCnt = 0; //number of matches that are currently active
-    int openedMatchCnt = 0; //number of opened matches: complete and uncomplete
-    int ratingSum = 0;      //gross sum of all ratings
+   string name;            //Tutor's name
+   int activeMatchCnt = 0; //number of matches that are currently active
+   int openedMatchCnt = 0; //number of opened matches: complete and uncomplete
+   int ratingSum = 0;      //gross sum of all ratings
 
-    Tutor()
-    {
-        name = "DEFAULT_NAME";
-    }
-    Tutor(string name, string* subjects, int count)
-    {
-        this->name = name;
-        for (int i = 0; i < count; i++)
-        {
-            this->subjects.addToTail(*(subjects + i));
-        }
-    }
-
-   bool hasSubject(string param)
+   Tutor()
    {
-      ////.311 << endl;
-      //cout << "param " << subjects.search(param) << endl;
-      return (subjects.search(param) == nullptr);
+      name = "DEFAULT_NAME";
+   }
+   Tutor(string name, string* subjects, int count)
+   {
+      this->name = name;
+      for (int i = 0; i < count; i++)
+      {
+         this->subjects.addToTail(*(subjects + i));
+      }
    }
 
-    float completionRate()
-    {
-        return (openedMatchCnt - activeMatchCnt + 0.0)/(openedMatchCnt + 0.0);
-    }
+   bool hasSubject(string param) const
+   {
+      return (subjects.search(param) != nullptr);
+   }
 
-    float aveRating()
-    {
-        return (ratingSum + 0.0)/(openedMatchCnt - activeMatchCnt + 0.0);
-    }
+   float completionRate() const
+   {
+      if (openedMatchCnt == 0)
+      {
+         return 1;
+      }
+      return (openedMatchCnt - activeMatchCnt + 0.0)/(openedMatchCnt + 0.0);
+   }
+
+   float aveRating() const
+   {
+      if (openedMatchCnt == activeMatchCnt)
+      {
+         return 5;
+      }
+      return (ratingSum + 0.0)/(openedMatchCnt - activeMatchCnt + 0.0);
+   }
+   
+   float getScore() const
+   {
+      return 0.8*aveRating()/0.2*completionRate();
+   }
+   
+   bool operator>(const Tutor info) const
+   {
+      return getScore() > info.getScore();
+   }
+   
+   bool operator<(const Tutor info) const
+   {
+      return getScore() < info.getScore();
+   }
 
 };
 
-Max_Heap<Tutor*> TutorPool;
+Priority_Q<Tutor> TutorPool;
 
 class Student //dummy Student class NOT ACTUAL IMPLEMENTATION
 { 
@@ -69,9 +90,9 @@ class Student //dummy Student class NOT ACTUAL IMPLEMENTATION
 
 };
 
-class Request //mostly a dummy Request class with real matching algorithm initial prototype
+class Request //This class manages request details and automatically creates matches based on request subject, tutor qualified subjects, and tutor scores
 {
-   public:
+public:
    Student quester; //the Requesting Student
    string subject;  //the subject pertaining to the Request
    Status currStatus = posted;
@@ -80,61 +101,31 @@ class Request //mostly a dummy Request class with real matching algorithm initia
    Request(Student quester, string subject)
    {
       this->quester = quester;
-      this->subject = subject;  
-       
-      //.1 << endl;      
+      this->subject = subject;   
       
-      //the following is just a simple traversal of the Tutor pool
-      //in following iterations, the Tutor pool may be stored as a priority queue or under another structure, this may affect traversal
-      SLList<Tutor*> searched;
+      //Traverses 
+      DLLNode<Tutor>* current = TutorPool.getHead();
       
-      //cout << "b size " << TutorPool.getSize() << endl;
+      //DEBUGcout << "-- searching for " << subject << " -- " << endl;
       
-      searched.addToTail(TutorPool.pop());
-      
-      //.2 << endl;
-      
-      //cout << "a size " << TutorPool.getSize() << endl;
-      
-      while (TutorPool.getSize() >= 0 && match == nullptr)
+      while (match == nullptr && current != nullptr)
       {
-         // " << TutorPool.getSize() << endl;
-       
-         //.3 << endl;
-         //cout << "subject found? " << (searched.getTail()->getInfo()->hasSubject(subject)) << endl;
-         //.31 << endl;
-         
-         //DEBUGcout << index->getInfo()->name << " " << ((match == nullptr)? "..." : " ");
-         
-         //cout << "searching " << searched.getTail()->getInfo()->name << endl;
-         
-         if (searched.getTail()->getInfo()->hasSubject(subject))
+         if (current->info.hasSubject(subject))
          {
-            
-            //.4 << endl;
-            
-            //DEBUGcout << "match" << endl;
-            currStatus = matched;
-            
-            match = searched.getTail()->getInfo();
-            
-            match->openedMatchCnt += 1;
-            match->activeMatchCnt += 1;
+            match = &current->info;
          }
          else
          {
-            //.41 << endl;
-            //cout << TutorPool.pop() << endl;
-            //.42 << endl;
-            
-            searched.addToTail(TutorPool.pop());
-            
+            current = current->next;
          }
       }
       
-      while (searched.getHead() != nullptr)
+      if (match != nullptr)
       {
-         TutorPool.insert(searched.deleteFromHead());
+         this->currStatus = matched;
+         
+         match->activeMatchCnt++;
+         match->openedMatchCnt++;
       }
    }
 
@@ -153,26 +144,16 @@ class Request //mostly a dummy Request class with real matching algorithm initia
 int main()
 {
    
-   string KylesSubjects[3] = {"Math", "English", "Programming"};
-   string MarysSubjects[2] = {"Biology", "Chemistry"};
-    
-   // << endl;
+   string KylesSubjects[3] = {"math", "english", "programming"};
+   string MarysSubjects[2] = {"biology", "chemistry"};
    
-   TutorPool.insert(new Tutor("Kyle", KylesSubjects, 3));
-   TutorPool.insert(new Tutor("Mary", MarysSubjects, 2));
-   
-   //cout << "i size " << TutorPool.getSize() << endl;
-   
-   // << endl;
+   TutorPool.push(Tutor("Kyle", KylesSubjects, 3));
+   TutorPool.push(Tutor("Mary", MarysSubjects, 2));
    
    Student john("John");
    Student max("Max");
    
-   // << endl;
-   
-   Request* reqs[5] = {new Request(john, "History"), new Request(max, "Math"), new Request(john, "Biology"), new Request(max, "Programming"), new Request(john, "English")};
-   
-   // << endl;
+   Request* reqs[5] = {new Request(john, "history"), new Request(max, "math"), new Request(john, "biology"), new Request(max, "programming"), new Request(john, "english")};
    
    cout << endl <<  "-- Initial requests --" << endl << endl;
    
@@ -199,8 +180,16 @@ int main()
     
    cout << endl <<  "-- Tutor statistics --" << endl << endl;
    
-   cout << " Kyle's average rating  : " << TutorPool.getRoot()->key->aveRating() << endl;
-   cout << " Kyle's completion rate : %" << TutorPool.getRoot()->key->completionRate()*100.0 << endl << endl;
+   //DEBUGcout << TutorPool.getHead()->info.name << "'s pointer : " << &TutorPool.getHead()->info << endl;
+   cout << TutorPool.getHead()->info.name << "'s opened requests : " << TutorPool.getHead()->info.openedMatchCnt << endl;
+   cout << TutorPool.getHead()->info.name << "'s active requests : " << TutorPool.getHead()->info.activeMatchCnt << endl;
+   cout << TutorPool.getHead()->info.name << "'s average rating  : " << TutorPool.getHead()->info.aveRating() << endl;
+   cout << TutorPool.getHead()->info.name << "'s completion rate : %" << TutorPool.getHead()->info.completionRate()*100.0 << endl << endl;
+   
+   cout << TutorPool.getHead()->next->info.name << "'s opened requests : " << TutorPool.getHead()->next->info.openedMatchCnt << endl;
+   cout << TutorPool.getHead()->next->info.name << "'s active requests : " << TutorPool.getHead()->next->info.activeMatchCnt << endl;
+   cout << TutorPool.getHead()->next->info.name << "'s average rating  : " << TutorPool.getHead()->next->info.aveRating() << endl;
+   cout << TutorPool.getHead()->next->info.name << "'s completion rate : %" << TutorPool.getHead()->next->info.completionRate()*100.0 << endl << endl;
    
    return 0;
 }

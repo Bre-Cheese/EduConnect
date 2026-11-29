@@ -135,13 +135,11 @@ class Max_Heap
          
          if ( (size + 1) % 2 == 0 )
          {
-            //DEBUG: cout << "  l" << endl;
             temp->left = new MHNode<T>(key, temp);
             maxheapify(temp->left); //bubble up as necessary
          }
          else
          {
-            //DEBUG: cout << "  r" << endl;
             temp->right = new MHNode<T>(key, temp);
             maxheapify(temp->right); //bubble up as necessary
          }
@@ -195,11 +193,8 @@ class Max_Heap
       bool lexists = toDelete->left != nullptr;
       bool rexists = toDelete->right != nullptr;
       
-      //.411 << endl;
-      
       if (lexists & rexists)
       {
-         //.412 << endl;
          if (toDelete->left->key > toDelete->right->key) //if both l and r exist and l > r
          {
             max = toDelete->left;
@@ -211,42 +206,33 @@ class Max_Heap
       }
       else if (lexists) //if only l exists
       {
-         //.413 << endl;
          max = toDelete->left;
       }
       else if (rexists) //if only r exists
       {
-         //.414 << endl;
          max = toDelete->right;
       }
       
       if (max == nullptr) //if neither l or r exist ( if current node is a leaf ) delete node and clear pointer to the node
       {
-         //.415 << endl;
          if (toDelete == this->root)
          {
          }
-         else if (toDelete == toDelete->parent->left)
+         else if (toDelete == toDelete->parent->left) //if not root and is left child of parent, de-allocate left pointer of parent
          {
             toDelete->parent->left = nullptr;
          }
-         else
+         else //if not root and is right child of parent, de-allocate right pointer of parent
          {
             toDelete->parent->right = nullptr;
          }
-         //.4151 << endl;
          
          delete toDelete;
       }
       else //if l or r exist, swap current node with max(l,r)
       {
-         //.416 << endl;
-         //cout << toDelete->key << endl;
-         // " << size << endl;
          swap(toDelete,max);
-         //.4161 << endl;
          erase(max);
-         //.417 << endl;
       }
    }
    
