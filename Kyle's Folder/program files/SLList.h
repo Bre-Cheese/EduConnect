@@ -99,6 +99,7 @@ public:
        return tempInfo;
        
     }
+    
     T deleteFromTail()
     {
        if (head == nullptr)
@@ -169,10 +170,23 @@ public:
    SLLNode<T>* search(const T compare) const
     {
        SLLNode<T>* searchPoint = head;
-       while(searchPoint != nullptr)
+       if (head==nullptr)
+       {
+         return nullptr;
+       }
+       if (head == tail)
+       {
+         if (head->info == compare)
+         {
+            return head;
+         }
+         return nullptr;
+       }
+       
+       while (searchPoint != nullptr)
        {
          //DEBUGcout << "    " << searchPoint->info << " " << compare;
-          if(searchPoint->info == compare)
+          if (searchPoint->info == compare)
           {
             //DEBUGcout << ": match" << endl;
              return searchPoint;

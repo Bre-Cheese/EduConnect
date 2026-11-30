@@ -20,12 +20,12 @@ public:
 
    Tutor()
    {
-      name = "DEFAULT_NAME";
+      name = "DEFAULT_NAME"; //we should never see this name
    }
    Tutor(string name, string* subjects, int count)
    {
       this->name = name;
-      for (int i = 0; i < count; i++)
+      for (int i = 0; i < count; i++) //fill linkedlist with qualified subjects
       {
          this->subjects.addToTail(*(subjects + i));
       }
@@ -36,6 +36,7 @@ public:
       return (subjects.search(param) != nullptr);
    }
 
+   //various metrics
    float completionRate() const
    {
       if (openedMatchCnt == 0)
@@ -44,7 +45,6 @@ public:
       }
       return (openedMatchCnt - activeMatchCnt + 0.0)/(openedMatchCnt + 0.0);
    }
-
    float aveRating() const
    {
       if (openedMatchCnt == activeMatchCnt)
@@ -52,26 +52,35 @@ public:
          return 5;
       }
       return (ratingSum + 0.0)/(openedMatchCnt - activeMatchCnt + 0.0);
-   }
-   
+   }  
    float getScore() const
    {
-      return 0.8*aveRating()/0.2*completionRate();
+      return 0.8*aveRating()/5.0 + 0.2*completionRate();
    }
    
+   //overloads for the comparaison operators
    bool operator>(const Tutor info) const
    {
       return getScore() > info.getScore();
    }
-   
    bool operator<(const Tutor info) const
    {
       return getScore() < info.getScore();
    }
+   bool operator==(const Tutor info) const
+   {
+      return getScore() == info.getScore();
+   }
+   bool operator<=(const Tutor info) const
+   {
+      return getScore() <= info.getScore();
+   }   
+   bool operator>=(const Tutor info) const
+   {
+      return getScore() >= info.getScore();
+   }
 
 };
-
-Priority_Q<Tutor> TutorPool;
 
 class Student //dummy Student class NOT ACTUAL IMPLEMENTATION
 { 
@@ -97,30 +106,31 @@ public:
    string subject;  //the subject pertaining to the Request
    Status currStatus = posted;
    Tutor* match = nullptr; //the matched tutor assumed to be an individual value, could easily be adapted into an array or linked list
+   Priority_Q<Tutor>* tutorPool;
    
-   Request(Student quester, string subject)
+   Request(Student quester, string subject, Priority_Q<Tutor>* tutorPool)
    {
       this->quester = quester;
-      this->subject = subject;   
+      this->subject = subject; 
+      this->tutorPool = tutorPool;
       
-      //Traverses 
-      DLLNode<Tutor>* current = TutorPool.getHead();
+      //Traverses the priority queue looking for a tutor with qualified subject matching the requested subject
+      DLLNode<Tutor>* current = tutorPool->getHead();
       
-      //DEBUGcout << "-- searching for " << subject << " -- " << endl;
-      
-      while (match == nullptr && current != nullptr)
+      while (match == nullptr && current != nullptr) //if match not found and not at end of PQ
       {
-         if (current->info.hasSubject(subject))
+         //DEBUGcout << current->info.name << endl;
+         if (current->info.hasSubject(subject)) //if tutor has subject, set match
          {
             match = &current->info;
          }
-         else
+         else //keep looking
          {
             current = current->next;
          }
       }
       
-      if (match != nullptr)
+      if (match != nullptr) //if a match has been set, set status to "matched", update tutor metrics --note that resorting will happen on a chronological basis
       {
          this->currStatus = matched;
          
@@ -129,7 +139,7 @@ public:
       }
    }
 
-   void complete(int rating)
+   void complete(int rating) //closes a request and updates tutor metrics --note that resorting will happen on a chronological basis
    {
       if (currStatus == matched)
       {
@@ -143,17 +153,27 @@ public:
 
 int main()
 {
+   Priority_Q<Tutor> tutorPool;
    
    string KylesSubjects[3] = {"math", "english", "programming"};
+   string BetterKylesSubjects[1] = {"math"};
    string MarysSubjects[2] = {"biology", "chemistry"};
    
-   TutorPool.push(Tutor("Kyle", KylesSubjects, 3));
-   TutorPool.push(Tutor("Mary", MarysSubjects, 2));
+   tutorPool.push(Tutor("Kyle", KylesSubjects, 3));
+   
+   tutorPool.push(Tutor("Better Kyle", BetterKylesSubjects, 1));
+   
+   tutorPool.getHead()->info.activeMatchCnt = 0;
+   tutorPool.getHead()->info.openedMatchCnt = 10;
+   tutorPool.getHead()->info.ratingSum = 50;
+   tutorPool.quickSort();
+   
+   tutorPool.push(Tutor("Mary", MarysSubjects, 2));
    
    Student john("John");
    Student max("Max");
    
-   Request* reqs[5] = {new Request(john, "history"), new Request(max, "math"), new Request(john, "biology"), new Request(max, "programming"), new Request(john, "english")};
+   Request* reqs[5] = {new Request(john, "history", &tutorPool), new Request(max, "math", &tutorPool), new Request(john, "biology", &tutorPool), new Request(max, "programming", &tutorPool), new Request(john, "english", &tutorPool)};
    
    cout << endl <<  "-- Initial requests --" << endl << endl;
    
@@ -180,16 +200,17 @@ int main()
     
    cout << endl <<  "-- Tutor statistics --" << endl << endl;
    
-   //DEBUGcout << TutorPool.getHead()->info.name << "'s pointer : " << &TutorPool.getHead()->info << endl;
-   cout << TutorPool.getHead()->info.name << "'s opened requests : " << TutorPool.getHead()->info.openedMatchCnt << endl;
-   cout << TutorPool.getHead()->info.name << "'s active requests : " << TutorPool.getHead()->info.activeMatchCnt << endl;
-   cout << TutorPool.getHead()->info.name << "'s average rating  : " << TutorPool.getHead()->info.aveRating() << endl;
-   cout << TutorPool.getHead()->info.name << "'s completion rate : %" << TutorPool.getHead()->info.completionRate()*100.0 << endl << endl;
-   
-   cout << TutorPool.getHead()->next->info.name << "'s opened requests : " << TutorPool.getHead()->next->info.openedMatchCnt << endl;
-   cout << TutorPool.getHead()->next->info.name << "'s active requests : " << TutorPool.getHead()->next->info.activeMatchCnt << endl;
-   cout << TutorPool.getHead()->next->info.name << "'s average rating  : " << TutorPool.getHead()->next->info.aveRating() << endl;
-   cout << TutorPool.getHead()->next->info.name << "'s completion rate : %" << TutorPool.getHead()->next->info.completionRate()*100.0 << endl << endl;
+   DLLNode<Tutor>* temp = tutorPool.getHead();
+   while (temp != nullptr)
+   {
+      cout << temp->info.name << "'s opened requests : " << temp->info.openedMatchCnt << endl;
+      cout << temp->info.name << "'s active requests : " << temp->info.activeMatchCnt << endl;
+      cout << temp->info.name << "'s average rating  : " << temp->info.aveRating() << endl;
+      cout << temp->info.name << "'s completion rate : %" << temp->info.completionRate()*100.0 << endl;
+      cout << temp->info.name << "'s score : " << temp->info.getScore() << endl << endl;
+      
+      temp = temp->next;
+   }
    
    return 0;
 }

@@ -195,13 +195,10 @@ public:
        DLLNode<T>* searchPoint = head;
        while(searchPoint != nullptr)
        {
-         //DEBUGcout << "    " << searchPoint->info << " " << compare;
           if(searchPoint->info == compare)
           {
-            //DEBUGcout << ": match" << endl;
              return searchPoint;
           }
-          //DEBUGcout << ": no match" << endl;
           searchPoint = searchPoint->next;
        }
        return nullptr;
@@ -255,22 +252,9 @@ public:
     
     void swap(DLLNode<T>* a, DLLNode<T>* b)
     {
-      //cout << a->info << "   " << b->info << endl; 
       T temp = a->info;
       a->info = b->info;
       b->info = temp;
-      //cout << a->info << "   " << b->info << endl;
-      
-    /*
-      a->next = b->next;
-      b->next->prev = a;
-      
-      b->prev = a->prev;
-      a->prev->next = b;
-      
-      b->next = a;
-      a->prev = b;
-      */
     }
 };
 

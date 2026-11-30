@@ -20,38 +20,28 @@ private:
       DLLNode<T>* j = max;
       T pivotInfo = pivot->info;
       
-      
-      //DEBUGthis->disp(); cout << endl;
-      //DEBUGcout << pivotInfo << " " << max->info << endl;
-      
-      while (j->next != i )
+      while (j->next != i ) //while not crossed over
       {
-         while (i->info > pivotInfo && j->next != i && i != max)
+         while (i->info > pivotInfo && j->next != i && i != max) //while i has not found a value less than or equal to pivot  and  no crossover  and  i is in bounds
          {
             i = i->next;
          }
-         //DEBUGcout << i->info << "!   " << endl;
-         while (j->info <= pivotInfo && j->next != i && j != pivot)
+         while (j->info <= pivotInfo && j->next != i && j != pivot) //while j has not found a value greater than pivot  and  no crossover  and  j is in bounds
          {
-            //DEBUGcout << "j: " << j->info << endl;
             j = j->prev;
          } 
-         //DEBUGcout << j->info << endl;    
-         //DEBUGcout << j->next;
-         if (j->next == i)
+         if (j->next == i) //if crossover, sort subsets
          {
-            //DEBUGcout << "cross" << endl << endl;
             quickSort_in(pivot, j);
             quickSort_in(i, max);
          }
-         else if (i == j)
+         else if (i == j) //if i==j, then the subset is sorted
          {
             return;
          }
          else
          {
             this->swap(i,j);
-            //DEBUGthis->disp(); cout << endl;
          }
       }
    }
@@ -78,10 +68,11 @@ public:
       quickSort_in(this->head,this->tail);
    }
    
+   //new values do not justify resorting the whole PQ - O(nlogn)
+   //instead we can just bubble the value to its appropriate position - O(n)
    void push(T info)
    {
       this->addToHead(info);
-      //DEBUGthis->disp(); cout << endl << endl;
       bubbleHead();
    }
    
