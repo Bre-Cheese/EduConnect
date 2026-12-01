@@ -6,8 +6,7 @@
  * Tutor::addSubject(subject)
  * Tutor::hasSubject(subject)
  */
-#ifndef USER_MANAGEMENT_H
-#define USER_MANAGEMENT_H
+#pragma once
 
 #include <cctype> 
 #include <cstddef> 
@@ -174,5 +173,3 @@ inline Person* Person::find(const string& email) {
         if (person->email == key) return person.get();
     return nullptr;
 }
-
-#endif

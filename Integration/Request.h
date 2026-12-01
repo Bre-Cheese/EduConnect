@@ -1,48 +1,55 @@
-#ifndef REQUEST_H
-#define REQUEST_H
+#pragma once
 
 #include "Priority_Q.h"
 #include "User_Management.h"
+#include "SLList.h"
 
 using namespace std;
 
 class Request //This class manages request details and automatically creates matches based on request subject, tutor qualified subjects, and tutor scores
-{
-
-private:
-
-   enum Status {posted, matched, completed};
-   enum UrgencyLevel {low, medium, high};
-   
+{ 
 public:
-   Student quester; //the Requesting Student
+
+   enum Status {posted, pending, matched, completed};
+   enum UrgencyLevel {low, medium, high};
+
+   Student* quester; //the Requesting Student
+   Tutor* match = nullptr; //the matched tutor assumed to be an individual value, could easily be adapted into an array or linked list
+   
    string subject;  //the subject pertaining to the Request
+   
    Status currStatus = posted;
    UrgencyLevel urgency;
-   Tutor* match = nullptr; //the matched tutor assumed to be an individual value, could easily be adapted into an array or linked list
-   Priority_Q<Tutor>* tutorPool;
    
-   Request(Student quester, string subject, int urgency)
+   SLList<Tutor*> deniedTutors;
+   
+   
+   Request(Student* quester, string subject, UrgencyLevel urgency)
    {
       this->quester = quester;
       this->subject = subject;
-      this->urgency = (UrgencyLevel)urgency;
-      this->tutorPool = tutorPool;
+      this->urgency = urgency;
    }
    Request(){}
    
-   bool makeMatch(Priority_Q<Tutor>* tutorPoolIn)
+   bool makeMatch(Priority_Q<Tutor*>* tutorPoolIn)
    {
       //Traverses the priority queue looking for a tutor with qualified subject matching the requested subject
-      Priority_Q<Tutor>* tutorPool = tutorPoolIn;
-      DLLNode<Tutor>* current = tutorPool->getHead();
+      DLLNode<Tutor*>* current = tutorPoolIn->getHead();
       
       while (match == nullptr && current != nullptr) //if match not found and not at end of PQ
       {
          //DEBUGcout << current->info.name << endl;
-         if (current->info.hasSubject(subject)) //if tutor has subject, set match
+         if (deniedTutors.search(*(current->info)) == nullptr) //if request is not already denied
          {
-            match = &current->info;
+            if (current->info->hasSubject(subject)) //if tutor has subject, set match
+            {
+               match = current->info;
+            }
+            else //keep looking
+            {
+               current = current->next;
+            }
          }
          else //keep looking
          {
@@ -50,15 +57,26 @@ public:
          }
       }
       
-      if (match != nullptr) //if a match has been set, set status to "matched", update tutor metrics --note that resorting will happen on a chronological basis
+      if (match != nullptr) //if a match has been set, set status to "pending"
       {
-         this->currStatus = matched;
-         
-         match->activeMatchCnt++;
-         match->openedMatchCnt++;
+         this->currStatus = pending;
       }
       
       return match != nullptr;
+   }
+   
+   void acceptProposal()
+   {
+        currStatus = matched;
+         
+         match->activeMatchCnt++;
+         match->openedMatchCnt++;
+   }
+     
+   void denyProposal()
+   {
+       deniedTutors.addToHead(match);
+       match = nullptr;
    }
 
    void complete(int rating) //closes a request and updates tutor metrics --note that resorting will happen on a chronological basis
@@ -98,6 +116,4 @@ public:
    {
       return subject == comp;
    }
-}; 
-
-#endif
+};

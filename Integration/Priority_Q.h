@@ -1,7 +1,8 @@
 #ifndef PRIORITY_Q_H
 #define PRIORITY_Q_H
 
-#include <iostream>
+#include <type_traits>
+#include <any>
 #include "DLList.h"
 
 template <typename T>
@@ -22,14 +23,29 @@ private:
       
       while (j->next != i ) //while not crossed over
       {
-         while (i->info > pivotInfo && j->next != i && i != max) //while i has not found a value less than or equal to pivot  and  no crossover  and  i is in bounds
+         if constexpr (is_pointer_v<T>)
          {
-            i = i->next;
+            while (*(i->info) > *pivotInfo && j->next != i && i != max) //while i has not found a value less than or equal to pivot  and  no crossover  and  i is in bounds
+            {
+               i = i->next;
+            }
+            while (*(j->info) <= *pivotInfo && j->next != i && j != pivot) //while j has not found a value greater than pivot  and  no crossover  and  j is in bounds
+            {
+               j = j->prev;
+            }
          }
-         while (j->info <= pivotInfo && j->next != i && j != pivot) //while j has not found a value greater than pivot  and  no crossover  and  j is in bounds
+         else
          {
-            j = j->prev;
-         } 
+            while (i->info > pivotInfo && j->next != i && i != max) //while i has not found a value less than or equal to pivot  and  no crossover  and  i is in bounds
+            {
+               i = i->next;
+            }
+            while (j->info <= pivotInfo && j->next != i && j != pivot) //while j has not found a value greater than pivot  and  no crossover  and  j is in bounds
+            {
+               j = j->prev;
+            }
+         }
+         
          if (j->next == i) //if crossover, sort subsets
          {
             quickSort_in(pivot, j);
@@ -54,10 +70,21 @@ private:
       }
       
       DLLNode<T>* compare = this->head;
-      while (compare->info < compare->next->info && compare != this->tail)
+      if constexpr (is_pointer_v<T>)
       {
-         this->swap(compare, compare->next);
-         compare = compare->next;
+         while (*(compare->info) < *(compare->next->info) && compare != this->tail)
+         {
+            this->swap(compare, compare->next);
+            compare = compare->next;
+         }
+      }
+      else
+      {
+         while (compare->info < compare->next->info && compare != this->tail)
+         {
+            this->swap(compare, compare->next);
+            compare = compare->next;
+         }
       }
    }
    

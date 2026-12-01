@@ -2,6 +2,7 @@
 #define DLLIST_H
 
 #include <iostream>
+#include <type_traits>
 
 using namespace std;
 
@@ -190,20 +191,34 @@ public:
        return tempInfo;
     }
 
-   DLLNode<T>* search(const T compare) const
-    {
+   template <typename B>
+   DLLNode<T>* search(const B compare) const
+   {
        DLLNode<T>* searchPoint = head;
        while(searchPoint != nullptr)
        {
-          if(searchPoint->info == compare)
-          {
-             return searchPoint;
-          }
-          searchPoint = searchPoint->next;
-       }
-       return nullptr;
+           if constexpr (is_pointer_v<T>)
+           {
+               if(*(searchPoint->info) == compare)
+               {
+                   return searchPoint;
+               }
+            }
+            else
+            {
+                if(searchPoint->info == compare)
+                {
+                    return searchPoint;
+                }
+            }
+            
+            searchPoint = searchPoint->next;
+         }
+         
+         return nullptr;
     }
 
+/*
     bool isEqualTo(const DLList<T> compareTo) const
     {
         DLLNode<T>* tempCompare = head;
@@ -236,6 +251,7 @@ public:
         
         return true;
     }
+    */
 
    /*DEBUG
     void disp() const

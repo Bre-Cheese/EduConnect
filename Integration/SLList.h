@@ -2,6 +2,7 @@
 #define SSLIST_H
 
 #include <iostream>
+#include <type_traits>
 
 using namespace std;
 
@@ -66,14 +67,19 @@ public:
     }
     void addToTail(const T info)
     {
-       SLLNode<T>* temp = new SLLNode<T>(info);
+       SLLNode<T>* newTail = new SLLNode<T>(info);
+       SLLNode<T>* oldTail = tail;
+       
+       tail = newTail;
+       
        if(head == nullptr)
        {
-          head = temp;
-          tail = temp;
+          head = newTail;
        }
-       tail->next = temp;
-       tail = temp;
+       else
+       {
+         oldTail->next = newTail;
+       }
     }
 
     T deleteFromHead()
@@ -171,30 +177,27 @@ public:
    SLLNode<T>* search(const B compare) const
     {
        SLLNode<T>* searchPoint = head;
-       if (head==nullptr)
-       {
-         return nullptr;
-       }
-       if (head == tail)
-       {
-         if (head->info == compare)
-         {
-            return head;
-         }
-         return nullptr;
-       }
        
        while (searchPoint != nullptr)
        {
-         //DEBUGcout << "    " << searchPoint->info << " " << compare;
-          if (searchPoint->info == compare)
-          {
-            //DEBUGcout << ": match" << endl;
-             return searchPoint;
-          }
-          //DEBUGcout << ": no match" << endl;
-          searchPoint = searchPoint->next;
-       }
+           if constexpr (is_pointer_v<T>)
+           {
+               if (*(searchPoint->info) == compare)
+               {
+                   return searchPoint;
+               }
+            }
+            else
+            {
+                if (searchPoint->info == compare)
+                {
+                    return searchPoint;
+                }
+            }
+            
+            searchPoint = searchPoint->next;
+         }
+         
        return nullptr;
     }
 
