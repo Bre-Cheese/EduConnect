@@ -115,6 +115,30 @@ Request* makeRequest(Student* ref)
 	return new Request(ref, subject, desc, (Request::UrgencyLevel)urgency);
 }
 
+void closeReq(Request* ref)
+{
+	string tempChoice;
+	int selec;
+
+	bool valid = false;
+	while(!valid)
+	{
+		valid = true;
+		cout << "\nWhat rating would you give to " << ref->match << " (1-5)? ";
+		cin >> tempChoice;
+		selec = tempChoice[0] - '0';
+	
+		if (selec > 0 && selec <= 5)
+		{
+			ref->complete(selec);
+		}
+		else
+		{
+			valid = false;
+		}
+	}
+}
+
 int main()
 {
     enum Status {posted, pending, matched, completed};
@@ -337,16 +361,85 @@ int main()
 					{
 						valid = true;
 
-						cout << "\nWould you like to make a request (y/n)? ";
+						cout << "\nWould you like to:\n1. Make a request\n2. Close a request\n3. Back\n\nResponse: ";
 						cin >> tempChoice;
 
-						if (tempChoice == "y")
+						if (tempChoice == "1")
 						{
 							unprocReqs.push(makeRequest(ref));
 						}
-						else if (tempChoice != "n")
+						else if (tempChoice == "2")
 						{
-							valid = false;
+							int closeSelec;
+						   valid = false;
+					      while (!valid) //------------------------------------------------ CLOSE REQUEST ----------------------------------------------------------
+					      {
+								valid = true;
+
+								cout << "\nWhich request would you like to close (type \"back\" to go back)? ";
+								cin >> tempChoice;
+
+								if(tempChoice == "back")
+								{
+									back = true;
+									break;
+								}
+
+								closeSelec = tempChoice[0] -'0';
+								if (closeSelec >= 0 && closeSelec < index)
+								{
+									bool succ = false;
+									index = 0;
+									SLLNode<Request*>* tempReq = matchedReqs.getHead();
+									while (tempReq != nullptr)
+									{
+										if (tempReq->info->quester == ref)
+										{
+											if (index == closeSelec && (int)(tempReq->info->currStatus) < 3)
+											{
+												succ = true;
+												closeReq(tempReq->info);
+												break;
+											}
+											index++;
+										}
+										
+
+										tempReq = tempReq->next;
+									}
+									
+									DLLNode<Request*>* tempUnReq = unprocReqs.getHead();
+									while (tempUnReq != nullptr)
+									{
+										if (tempUnReq->info->quester == ref)
+										{
+											if (index == closeSelec)
+											{
+												succ = true;
+												closeReq(tempUnReq->info);
+												break;
+											}
+											index++;
+										}
+
+										tempUnReq = tempUnReq->next;
+									}
+									
+									if (!succ)
+									{
+										valid = false;
+									}
+								}
+								else
+								{
+									valid = false;
+								}
+							}
+						}
+						else if (tempChoice == "back")
+						{
+							back = true;
+							break;
 						}
 					}
 				}
@@ -453,7 +546,7 @@ int main()
 
 						int selec;
 						valid = false;
-						while (!valid)
+						while (!valid) //------------------------------------------------ ACCEPT REQUEST ----------------------------------------------------------
 						{
 							valid = true;
 
@@ -484,20 +577,38 @@ int main()
 								}
 								reqRef = tempReq->info;
 								
-								cout << "\nAccept (a), Reject (r), or Back (back)? ";
-								cin >> tempChoice;
+								valid = false;
+								while (!valid) //------------------------------------------------ MANAGE REQUEST ----------------------------------------------------------
+								{
+									valid = true;
+								
+									cout << "\nWould you like to:\n1. Accept\n2. Reject\n3. Close\n4. Back\n\nResponse: ";
+									cin >> tempChoice;
 
-								if (tempChoice == "a")
-								{
-									reqRef->acceptProposal();
-								}
-								else if (tempChoice == "r")
-								{
-									reqRef->denyProposal();
-								}
-								else
-								{
-									valid = false;
+									if (tempChoice == "1")
+									{
+										reqRef->acceptProposal();
+									}
+									else if (tempChoice == "2")
+									{
+										reqRef->denyProposal();
+									}
+									else if (tempChoice == "3")
+									{
+										if(reqRef->currStatus == 2)
+										{
+											reqRef->complete(ref->aveRating());
+										}
+									}
+									else if (tempChoice == "4")
+									{
+										back = true;
+										break;
+									}
+									else
+									{
+										valid = false;
+									}
 								}
 							}
 							else
