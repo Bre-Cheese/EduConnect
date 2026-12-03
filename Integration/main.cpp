@@ -31,11 +31,11 @@ int main()
    Student john("John", "stdnt@fake.jk");
    Student max("Max", "stdnt2@fake.jk");
    
-   unprocessedReqs.push( new Request(&john, "history",     (Request::UrgencyLevel)(low)   ) ); 
-   unprocessedReqs.push( new Request(&max,  "math",        (Request::UrgencyLevel)(medium)) );
-   unprocessedReqs.push( new Request(&john, "biology",     (Request::UrgencyLevel)(low)   ) );
-   unprocessedReqs.push( new Request(&max,  "programming", (Request::UrgencyLevel)(medium)) );
-   unprocessedReqs.push( new Request(&john, "english",     (Request::UrgencyLevel)(high)  ) );
+   unprocessedReqs.push( new Request(&john, "history",     "test description", (Request::UrgencyLevel)(low)    ) ); 
+   unprocessedReqs.push( new Request(&max,  "math",        "test description", (Request::UrgencyLevel)(medium) ) );
+   unprocessedReqs.push( new Request(&john, "biology",     "test description", (Request::UrgencyLevel)(low)    ) );
+   unprocessedReqs.push( new Request(&max,  "programming", "test description", (Request::UrgencyLevel)(medium) ) );
+   unprocessedReqs.push( new Request(&john, "english",     "test description", (Request::UrgencyLevel)(high)   ) );
    
    cout << endl <<  "-- Initial requests --" << endl << endl;
    
@@ -44,6 +44,7 @@ int main()
    {
       cout << " student : " << tempUnReq->info->quester->name << endl;
       cout << " subject : " << tempUnReq->info->subject << endl;
+      cout << " desc.   : " << tempUnReq->info->desc << endl;
       cout << " status  : " << tempUnReq->info->currStatus << endl;
       cout << " tutor   : " << ((tempUnReq->info->currStatus > (Request::Status)(posted))? tempUnReq->info->match->name : "none") << endl << endl;
       
@@ -63,6 +64,7 @@ int main()
    {
       cout << " student : " << tempReq->info->quester->name << endl;
       cout << " subject : " << tempReq->info->subject << endl;
+      cout << " desc.   : " << tempReq->info->desc << endl;
       cout << " status  : " << tempReq->info->currStatus << endl;
       cout << " tutor   : " << ((tempReq->info->currStatus > (Request::Status)(posted))? tempReq->info->match->name : "none") << endl << endl;
       
@@ -82,6 +84,7 @@ int main()
    {
       cout << " student : " << tempReq->info->quester->name << endl;
       cout << " subject : " << tempReq->info->subject << endl;
+      cout << " desc.   : " << tempReq->info->desc << endl;
       cout << " status  : " << tempReq->info->currStatus << endl;
       cout << " tutor   : " << ((tempReq->info->currStatus > (Request::Status)(posted))? tempReq->info->match->name : "none") << endl << endl;
       
@@ -107,6 +110,7 @@ int main()
    {
       cout << " student : " << tempReq->info->quester->name << endl;
       cout << " subject : " << tempReq->info->subject << endl;
+      cout << " desc.   : " << tempReq->info->desc << endl;
       cout << " status  : " << tempReq->info->currStatus << endl;
       cout << " tutor   : " << ((tempReq->info->currStatus > (Request::Status)(posted))? tempReq->info->match->name : "none") << endl << endl;
       
@@ -123,6 +127,7 @@ int main()
    {
       cout << " student : " << tempReq->info->quester->name << endl;
       cout << " subject : " << tempReq->info->subject << endl;
+      cout << " desc.   : " << tempReq->info->desc << endl;
       cout << " status  : " << tempReq->info->currStatus << endl;
       cout << " tutor   : " << ((tempReq->info->currStatus > (Request::Status)(posted))? tempReq->info->match->name : "none") << endl << endl;
       

@@ -17,6 +17,7 @@ public:
    Tutor* match = nullptr; //the matched tutor assumed to be an individual value, could easily be adapted into an array or linked list
    
    string subject;  //the subject pertaining to the Request
+   string desc;
    
    Status currStatus = posted;
    UrgencyLevel urgency;
@@ -24,13 +25,48 @@ public:
    SLList<Tutor*> deniedTutors;
    
    
-   Request(Student* quester, string subject, UrgencyLevel urgency)
+   Request(Student* quester, string subject, string desc, UrgencyLevel urgency)
    {
       this->quester = quester;
       this->subject = subject;
+      this->desc = desc;
       this->urgency = urgency;
    }
    Request(){}
+
+   // Getters
+    Student* getQuester() const {
+        return quester;
+    }
+
+    string getSubject() const {
+        return subject;
+    }
+
+    string getDesc() const {
+        return desc;
+    }
+
+    UrgencyLevel getUrgency() const {
+        return urgency;
+    }
+
+    // Setters
+    void setQuester(Student* quester) {
+        this->quester = quester;
+    }
+
+    void setSubject(string subject) {
+        this->subject = subject;
+    }
+
+    void setDesc(string desc) {
+        this->desc = desc;
+    }
+
+    void setUrgency(UrgencyLevel urgency) {
+        this->urgency = urgency;
+    }
    
    bool makeMatch(Priority_Q<Tutor*>* tutorPoolIn)
    {
