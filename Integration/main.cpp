@@ -1,152 +1,516 @@
 #include <iostream>
 #include <string>
+#include <vector>
+#include <sstream>
+#include <climits>
+
 #include "SLList.h"
 #include "Priority_Q.h"   
 #include "User_Management.h"
 #include "Request.h"
 
+//static bool registerStudent(const string& name, const string& email);
+Student* newStudent()
+{
+    string name;
+    string email;
+
+    bool valid = false;
+    while(!valid)
+    {
+        cout << "\nWhat is your name? ";
+        cin >> name;
+        cout << "\nWhat is your email? ";
+        cin >> email;
+            
+        valid = Person::registerStudent(name, email);
+
+        cout << endl;
+    }
+
+    return (Student*)Person::find(email);
+}
+Tutor* newTutor()
+{
+    string name;
+    string email;
+    vector<string> subjects;
+    string subject;
+    string tempChoice;
+
+    bool valid = false;
+    while(!valid)
+    {
+        cout << "\nWhat is your name? ";
+        cin >> name;
+        cout << "\nWhat is your email? ";
+        cin >> email;
+
+		cin.ignore();
+        cout << "\nEnter comma-separated subjects: ";
+        getline(cin, tempChoice);
+
+        stringstream ss(tempChoice);
+
+        while (getline(ss, subject, ',')) {
+            subjects.push_back(subject);
+        }
+
+        valid = Person::registerTutor(name,email,subjects);
+    }
+
+    return (Tutor*)Person::find(email);
+}
+
+void addSubject_main(Tutor* ref)
+{
+    string subject;
+    
+    cout << "\nName of the subject you want to add: ";
+    cin >> subject;
+
+    ref->addSubject(subject);
+}
+
+Request* makeRequest(Student* ref)
+{
+    string subject;
+    string desc;
+    int urgency;
+	string tempChoice;
+
+    cout << "\nWhat subject do you need tutoring in? ";
+    cin >> subject;
+
+	cin.ignore();
+    cout << "\nGive a short description (one line only): ";
+    getline(cin,desc);
+
+    bool valid = false;
+    while(!valid)
+    {
+		valid = true;
+
+		cout << "\nWhat urgency level?\n1. low\n2. medium\n3. high\n\nResponse: ";
+		cin >> tempChoice;
+
+		if (tempChoice == "1")
+		{
+			urgency = 0;
+		}
+		else if (tempChoice == "2")
+		{
+			urgency = 1;
+		}
+		else if (tempChoice == "3")
+		{
+			urgency = 2;
+		}
+		else
+		{
+			valid = false;
+		}
+    }
+    
+	return new Request(ref, subject, desc, (Request::UrgencyLevel)urgency);
+}
+
 int main()
 {
-   enum Status {posted, pending, matched, completed};
-   enum UrgencyLevel {low, medium, high};
+    enum Status {posted, pending, matched, completed};
+    enum UrgencyLevel {low, medium, high};
    
-   Priority_Q<Tutor*> tutorPool;
-   Priority_Q<Request*> unprocessedReqs;
-   SLList<Request*> processedReqs;
-   
-   string KylesSubjects[3] = {"math", "english", "programming"};
-   string BetterKylesSubjects[1] = {"math"};
-   string MarysSubjects[2] = {"biology", "chemistry"};
-   
-   tutorPool.push(new Tutor("Kyle", "test@fake.jk", KylesSubjects, 3));
-   
-   tutorPool.push(new Tutor("Better Kyle", "test@faker.jk", BetterKylesSubjects, 1));
-   tutorPool.getHead()->info->activeMatchCnt = 0;
-   tutorPool.getHead()->info->openedMatchCnt = 10;
-   tutorPool.getHead()->info->ratingSum = 50;
-   tutorPool.quickSort();
-   
-   tutorPool.push(new Tutor("Mary", "fake@test.jk", MarysSubjects, 2));
-   
-   Student john("John", "stdnt@fake.jk");
-   Student max("Max", "stdnt2@fake.jk");
-   
-   unprocessedReqs.push( new Request(&john, "history",     "test description", (Request::UrgencyLevel)(low)    ) ); 
-   unprocessedReqs.push( new Request(&max,  "math",        "test description", (Request::UrgencyLevel)(medium) ) );
-   unprocessedReqs.push( new Request(&john, "biology",     "test description", (Request::UrgencyLevel)(low)    ) );
-   unprocessedReqs.push( new Request(&max,  "programming", "test description", (Request::UrgencyLevel)(medium) ) );
-   unprocessedReqs.push( new Request(&john, "english",     "test description", (Request::UrgencyLevel)(high)   ) );
-   
-   cout << endl <<  "-- Initial requests --" << endl << endl;
-   
-   DLLNode<Request*>* tempUnReq = unprocessedReqs.getHead();
-   while (tempUnReq != nullptr)
-   {
-      cout << " student : " << tempUnReq->info->quester->name << endl;
-      cout << " subject : " << tempUnReq->info->subject << endl;
-      cout << " desc.   : " << tempUnReq->info->desc << endl;
-      cout << " status  : " << tempUnReq->info->currStatus << endl;
-      cout << " tutor   : " << ((tempUnReq->info->currStatus > (Request::Status)(posted))? tempUnReq->info->match->name : "none") << endl << endl;
-      
-      tempUnReq = tempUnReq->next;
-   }
-   
-   cout << endl <<  "-- First three processed requests --" << endl << endl;
-   
-   for (int i = 0; i < 3; i++)
-   {
-      processedReqs.addToTail( unprocessedReqs.pop() );
-      processedReqs.getTail()->info->makeMatch(&tutorPool);
-   }
-   
-   SLLNode<Request*>* tempReq = processedReqs.getHead();
-   while (tempReq != nullptr)
-   {
-      cout << " student : " << tempReq->info->quester->name << endl;
-      cout << " subject : " << tempReq->info->subject << endl;
-      cout << " desc.   : " << tempReq->info->desc << endl;
-      cout << " status  : " << tempReq->info->currStatus << endl;
-      cout << " tutor   : " << ((tempReq->info->currStatus > (Request::Status)(posted))? tempReq->info->match->name : "none") << endl << endl;
-      
-      tempReq = tempReq->next;
-   }
-   
-   cout << endl <<  "-- All processed requests --" << endl << endl;
-   
-   for (int i = 3; i < 5; i++)
-   {
-      processedReqs.addToTail( unprocessedReqs.pop() );
-      processedReqs.getTail()->info->makeMatch(&tutorPool);
-   }
-   
-   tempReq = processedReqs.getHead();
-   while (tempReq != nullptr)
-   {
-      cout << " student : " << tempReq->info->quester->name << endl;
-      cout << " subject : " << tempReq->info->subject << endl;
-      cout << " desc.   : " << tempReq->info->desc << endl;
-      cout << " status  : " << tempReq->info->currStatus << endl;
-      cout << " tutor   : " << ((tempReq->info->currStatus > (Request::Status)(posted))? tempReq->info->match->name : "none") << endl << endl;
-      
-      tempReq = tempReq->next;
-   }
-   
-   cout << endl <<  "-- All tutors accept all matches --" << endl << endl;
-   
-   tempReq = processedReqs.getHead();
-   while (tempReq != nullptr)
-   {
-      //cout << "hi" << endl;
-      if (tempReq->info->currStatus == (Request::Status)(pending))
-      {
-         tempReq->info->acceptProposal();
-      }
-      
-      tempReq = tempReq->next;
-   }
-   
-   tempReq = processedReqs.getHead();
-   while (tempReq != nullptr)
-   {
-      cout << " student : " << tempReq->info->quester->name << endl;
-      cout << " subject : " << tempReq->info->subject << endl;
-      cout << " desc.   : " << tempReq->info->desc << endl;
-      cout << " status  : " << tempReq->info->currStatus << endl;
-      cout << " tutor   : " << ((tempReq->info->currStatus > (Request::Status)(posted))? tempReq->info->match->name : "none") << endl << endl;
-      
-      tempReq = tempReq->next;
-   }
-   
-   cout << endl << "-- Close English and Programming requests --" << endl << endl;
-   
-   processedReqs.search("english")->info->complete(4);
-   processedReqs.search("programming")->info->complete(5);
-   
-   tempReq = processedReqs.getHead();
-   while (tempReq != nullptr)
-   {
-      cout << " student : " << tempReq->info->quester->name << endl;
-      cout << " subject : " << tempReq->info->subject << endl;
-      cout << " desc.   : " << tempReq->info->desc << endl;
-      cout << " status  : " << tempReq->info->currStatus << endl;
-      cout << " tutor   : " << ((tempReq->info->currStatus > (Request::Status)(posted))? tempReq->info->match->name : "none") << endl << endl;
-      
-      tempReq = tempReq->next;
-   }
-    
-   cout << endl <<  "-- Tutor statistics --" << endl << endl;
-   
-   DLLNode<Tutor*>* temp = tutorPool.getHead();
-   while (temp != nullptr)
-   {
-      cout << temp->info->name << "'s opened requests : " << temp->info->openedMatchCnt << endl;
-      cout << temp->info->name << "'s active requests : " << temp->info->activeMatchCnt << endl;
-      cout << temp->info->name << "'s average rating  : " << temp->info->aveRating() << endl;
-      cout << temp->info->name << "'s completion rate : %" << temp->info->completionRate()*100.0 << endl;
-      cout << temp->info->name << "'s score : " << temp->info->getScore() << endl << endl;
-      
-      temp = temp->next;
-   }
+    Priority_Q<Tutor*> tutorPool;
+    Priority_Q<Request*> unprocReqs;
+    SLList<Request*> matchedReqs;
+	SLList<Request*> unmatchedReqs;
+
+	bool quit = false;
+    while (!quit)
+    {
+		DLLNode<Request*>* tempUnPReq = unprocReqs.getHead();
+		while (tempUnPReq != nullptr)
+		{
+			if (tempUnPReq->info->makeMatch(&tutorPool))
+			{
+				matchedReqs.addToHead(unprocReqs.pop());
+			}
+			else
+			{
+				unmatchedReqs.addToHead(unprocReqs.pop());
+			}
+			
+			tempUnPReq = unprocReqs.getHead();
+		}
+
+		SLLNode<Request*>* tempUnMReq = unmatchedReqs.getHead();
+		while (tempUnMReq != nullptr)
+		{
+			unprocReqs.push(unmatchedReqs.deleteFromHead());
+
+			tempUnMReq = unmatchedReqs.getHead();
+		}
+
+		bool isStudent;
+		bool valid = false;
+		string tempChoice;
+		while(!valid) //------------------------------------------------ STUDENT vs TUTOR ----------------------------------------------------------
+		{
+			valid = true;
+
+			cout << "\nAre you a:\n1. Student\n2. Tutor\n3. Quit\n\nResponse: ";
+			cin >> tempChoice;
+
+			if (tempChoice == "1")
+			{
+				isStudent = true;
+			}
+			else if (tempChoice == "2")
+			{
+				isStudent = false;
+			}
+			else if (tempChoice == "3")
+			{
+				quit = true;
+			}
+			else
+			{
+				valid = false;
+			}
+		}
+
+		if(quit){break;}
+
+		bool isSignUp;
+		bool back = false;
+		valid = false;
+
+		cout << endl;
+
+		while(!valid) //------------------------------------------------ SIGNUP vs SIGNIN ----------------------------------------------------------
+		{
+			valid = true;
+			back = false;
+
+        	cout << "\nSelect an option\n1. Sign up\n2. Sign in\n3. Back\n\nResponse: ";
+			cin >> tempChoice;
+
+			if (tempChoice == "1")
+			{
+			    isSignUp = true;
+			}
+			else if (tempChoice == "2")
+			{
+				isSignUp = false;
+			}
+			else if (tempChoice == "3")
+			{
+				isSignUp = false;
+				back = true;
+			}
+			else
+			{
+				valid = false;
+			}
+		}
+
+		if (isSignUp && !back)
+		{
+			if (isStudent)
+			{
+				newStudent();
+			}
+			else
+			{
+				tutorPool.push(newTutor());
+			}
+		}
+		else if (!back)
+		{
+			string email;
+			if (isStudent) //------------------------------------------------ STUDENT SIGN-IN ----------------------------------------------------------
+			{
+				Student* ref;
+
+				valid = false;
+				while (!valid)
+				{
+					valid = true;
+
+					cout << "\nEnter your email (type \"back\" to go back): ";
+					cin >> email;
+
+					if (email != "back")
+					{
+						ref = (Student*)(Person::find(email));
+
+						if (ref == nullptr)
+						{
+							valid = false;
+						}
+					}
+					else
+					{
+						back = true;
+					}
+				}
+
+				if (!back)
+				{
+					SLLNode<Request*>* tempReq = matchedReqs.getHead(); //------------------------------------------------ DISPLAY REQUESTS ----------------------------------------------------------
+					
+					cout << endl;
+
+					int index = 0;
+					while (tempReq != nullptr)
+					{
+						if (tempReq->info->quester == ref)
+						{
+							cout << "---------- request " << index << " ----------" << endl;
+							cout << " student : " << tempReq->info->quester->name << endl;
+							cout << " subject : " << tempReq->info->subject << endl;
+							cout << " desc.   : " << tempReq->info->desc << endl;
+							cout << " status  : ";
+							switch ((int)(tempReq->info->currStatus))
+							{
+								case 0:
+									cout << "posted";
+									break;
+								case 1:
+									cout << "pending";
+									break;
+								case 2:
+									cout << "matched";
+									break;
+								case 3:
+									cout << "completed";
+									break;
+							}
+							cout << endl;
+							cout << " tutor   : " << ((tempReq->info->currStatus > (Request::Status)(posted))? tempReq->info->match->name : "none") << endl << endl;
+
+							index++;
+						}
+
+						tempReq = tempReq->next;
+					}
+
+					DLLNode<Request*>* tempUnReq = unprocReqs.getHead();
+					while (tempUnReq != nullptr)
+					{
+						if (tempUnReq->info->quester == ref)
+						{
+							cout << "---------- request " << index << " ----------" << endl;
+							cout << " student : " << tempUnReq->info->quester->name << endl;
+							cout << " subject : " << tempUnReq->info->subject << endl;
+							cout << " desc.   : " << tempUnReq->info->desc << endl;
+							cout << " status  : ";
+							switch ((int)(tempUnReq->info->currStatus))
+							{
+								case 0:
+									cout << "posted";
+									break;
+								case 1:
+									cout << "pending";
+									break;
+								case 2:
+									cout << "matched";
+									break;
+								case 3:
+									cout << "completed";
+									break;
+							}
+							cout << endl;
+							cout << " tutor   : " << ((tempUnReq->info->currStatus > (Request::Status)(posted))? tempUnReq->info->match->name : "none") << endl << endl;
+
+							index++;
+						}
+
+						tempUnReq = tempUnReq->next;
+					}
+
+
+					bool choice;
+
+					valid = false;
+					while (!valid) //------------------------------------------------ STUDENT MENU ----------------------------------------------------------
+					{
+						valid = true;
+
+						cout << "\nWould you like to make a request (y/n)? ";
+						cin >> tempChoice;
+
+						if (tempChoice == "y")
+						{
+							unprocReqs.push(makeRequest(ref));
+						}
+						else if (tempChoice != "n")
+						{
+							valid = false;
+						}
+					}
+				}
+			}
+			else //------------------------------------------------ TUTOR SIGN-IN ----------------------------------------------------------
+			{
+				Tutor* ref;
+				
+				valid = false;
+				while (!valid)
+				{
+					valid = true;
+
+					cout << "\nEnter your email (type \"back\" to go back): ";
+					cin >> email;
+
+					if (email != "back")
+					{
+						ref = (Tutor*)(Person::find(email));
+
+						if (ref == nullptr)
+						{
+							valid = false;
+						}
+					}
+					else
+					{
+						back = true;
+					}
+				}
+
+				if(!back)
+				{
+
+
+					
+					valid = false;
+					while (!valid)
+					{
+						valid = true;
+
+						cout << "\nWould you like to: \n1. Add a subject\n2. Manage requests\n3. Back\n\nResponse: ";
+						cin >> tempChoice;
+
+						if (tempChoice == "1")
+						{
+							addSubject_main(ref);
+							back = true;
+						}
+						else if (tempChoice == "2")
+						{
+							
+						}
+						else if (tempChoice == "3")
+						{
+							back = true;
+						}
+						else
+						{
+							valid = false;
+						}
+					}
+
+					if (!back)
+					{
+					
+						SLLNode<Request*>* tempReq = matchedReqs.getHead(); //------------------------------------------------ DISPLAY REQUESTS ----------------------------------------------------------
+						
+						cout << endl;
+
+						int index = 0;
+						while (tempReq != nullptr)
+						{
+							if (tempReq->info->match == ref)
+							{
+								cout << "---------- request " << index << " ----------" << endl;
+								cout << " student : " << tempReq->info->quester->name << endl;
+								cout << " subject : " << tempReq->info->subject << endl;
+								cout << " desc.   : " << tempReq->info->desc << endl;
+								cout << " status  : ";
+								switch ((int)(tempReq->info->currStatus))
+								{
+									case 0:
+										cout << "posted";
+										break;
+									case 1:
+										cout << "pending";
+										break;
+									case 2:
+										cout << "matched";
+										break;
+									case 3:
+										cout << "completed";
+										break;
+								}
+								cout << endl;
+								cout << " tutor   : " << ((tempReq->info->currStatus > (Request::Status)(posted))? tempReq->info->match->name : "none") << endl << endl;
+
+								index++;
+							}
+
+							tempReq = tempReq->next;
+						}
+
+						int selec;
+						valid = false;
+						while (!valid)
+						{
+							valid = true;
+
+							cout << "\nPick a request (type \"back\" to go back): ";
+							cin >> tempChoice;
+
+							if (tempChoice == "back")
+							{
+								back = true;
+								break;
+							}
+
+							selec = tempChoice[0] - '0';
+							if (selec >= 0 and selec < index)
+							{
+								
+								Request* reqRef;
+								index = 0;
+								SLLNode<Request*>* tempReq = matchedReqs.getHead();
+								while (index < selec)
+								{
+									if (tempReq->info->match == ref)
+									{
+										index++;
+									}
+
+									tempReq = tempReq->next;
+								}
+								reqRef = tempReq->info;
+								
+								cout << "\nAccept (a), Reject (r), or Back (back)? ";
+								cin >> tempChoice;
+
+								if (tempChoice == "a")
+								{
+									reqRef->acceptProposal();
+								}
+								else if (tempChoice == "r")
+								{
+									reqRef->denyProposal();
+								}
+								else
+								{
+									valid = false;
+								}
+							}
+							else
+							{
+								cout << tempChoice[0] - '0';
+								valid = false;
+							}
+						}
+					}
+				}
+			}
+		}	
+	}
    
    return 0;
 }
